@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>CampusBite</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 0 10px;
+        }
+
+        .box {
+            border: 1px solid #ccc;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        h3 {
+            background-color: #eee;
+            padding: 6px;
+            margin: 10px 0;
+        }
+
+        .dish {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .dish input {
+            width: 60px;
+        }
+
+        .out {
+            color: gray;
+            text-decoration: line-through;
+        }
+
+        .field {
+            margin-bottom: 8px;
+        }
+
+        .field label {
+            display: inline-block;
+            width: 110px;
+        }
+
+        .error {
+            color: red;
+            font-size: 14px;
+        }
+
+        #success {
+            color: green;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>CampusBite</h1>
+    <p>Pre-order your meal and skip the queue.</p>
+
+    <div class="box">
+        <h2>Menu</h2>
+        <p>Enter the quantity for each dish you want.</p>
+
+        <h3>Rice</h3>
+        <div class="dish">
+            <span>Chicken Biryani - Rs. 250</span>
+            <input type="number" id="qty0" value="0" min="0">
+        </div>
+        <div class="dish">
+            <span>Veg Pulao - Rs. 180</span>
+            <input type="number" id="qty1" value="0" min="0">
+        </div>
+
+        <h3>Fast Food</h3>
+        <div class="dish">
+            <span>Veg Sandwich - Rs. 120</span>
+            <input type="number" id="qty2" value="0" min="0">
+        </div>
+        <div class="dish">
+            <span id="name3">Zinger Burger - Rs. 320 (out of stock)</span>
+            <input type="number" id="qty3" value="0" min="0">
+        </div>
+
+        <h3>Beverages</h3>
+        <div class="dish">
+            <span>Chai - Rs. 60</span>
+            <input type="number" id="qty4" value="0" min="0">
+        </div>
+        <div class="dish">
+            <span>Cold Drink - Rs. 80</span>
+            <input type="number" id="qty5" value="0" min="0">
+        </div>
+
+        <button type="button" onclick="calculateBill()">Calculate Bill</button>
+        <div id="bill"></div>
+    </div>
+
+    <div class="box">
+        <h2>Your details</h2>
+
+        <form onsubmit="return validateForm()">
+            <div class="field">
+                <label>Full Name</label>
+                <input type="text" id="fullName">
+                <span class="error" id="nameError"></span>
+            </div>
+            <div class="field">
+                <label>Student ID</label>
+                <input type="text" id="studentId" placeholder="BC123456789">
+                <span class="error" id="idError"></span>
+            </div>
+            <div class="field">
+                <label>Mobile Number</label>
+                <input type="text" id="mobile" placeholder="03XX-XXXXXXX">
+                <span class="error" id="mobileError"></span>
+            </div>
+            <div class="field">
+                <label>Email</label>
+                <input type="text" id="email">
+                <span class="error" id="emailError"></span>
+            </div>
+            <button type="submit">Place Order</button>
+        </form>
+
+        <p id="success"></p>
+    </div>
+
+    <script>
+        // menu stored as array of objects
+        var menu = [
+            { name: "Chicken Biryani", price: 250, inStock: true },
+            { name: "Veg Pulao", price: 180, inStock: true },
+            { name: "Veg Sandwich", price: 120, inStock: true },
+            { name: "Zinger Burger", price: 320, inStock: false },
+            { name: "Chai", price: 60, inStock: true },
+            { name: "Cold Drink", price: 80, inStock: true }
+        ];
+
+        // disable the dishes which are out of stock
+        for (var i = 0; i < menu.length; i++) {
+            if (menu[i].inStock == false) {
+                document.getElementById("qty" + i).disabled = true;
+                document.getElementById("name" + i).className = "out";
+            }
+        }
+
+        function calculateBill() {
+            var subtotal = 0;
+            var bill = document.getElementById("bill");
+
+            for (var i = 0; i < menu.length; i++) {
+                // skip out of stock dish
+                if (menu[i].inStock == false) {
+                    continue;
+                }
+
+                // convert input value into number
+                var qty = Number(document.getElementById("qty" + i).value);
+
+                if (qty < 0) {
+                    bill.innerHTML = "<p class='error'>Warning: Quantity of " + menu[i].name + " cannot be negative.</p>";
+                    return;
+                }
+
+                if (!Number.isInteger(qty)) {
+                    bill.innerHTML = "<p class='error'>Warning: Enter a whole number for " + menu[i].name + ".</p>";
+                    return;
+                }
+
+                subtotal = subtotal + (menu[i].price * qty);
+            }
+
+            if (subtotal == 0) {
+                bill.innerHTML = "<p class='error'>Please select at least one dish.</p>";
+                return;
+            }
+
+            var discount = 0;
+
+            // 10% discount if subtotal is more than 1000
+            if (subtotal > 1000) {
+                discount = subtotal * 0.10;
+            }
+
+            var total = subtotal - discount;
+
+            bill.innerHTML = "<p>Subtotal: Rs. " + subtotal + "</p>" +
+                             "<p>Discount: Rs. " + discount + "</p>" +
+                             "<p><b>Final Total: Rs. " + total + "</b></p>";
+        }
+
+        function validateForm() {
+            // clear old messages
+            document.getElementById("nameError").innerHTML = "";
+            document.getElementById("idError").innerHTML = "";
+            document.getElementById("mobileError").innerHTML = "";
+            document.getElementById("emailError").innerHTML = "";
+            document.getElementById("success").innerHTML = "";
+
+            var fullName = document.getElementById("fullName").value.trim();
+            var studentId = document.getElementById("studentId").value.trim();
+            var mobile = document.getElementById("mobile").value.trim();
+            var email = document.getElementById("email").value.trim().toLowerCase();
+
+            var idPattern = /^[A-Z]{2}[0-9]{9}$/;
+            var mobilePattern = /^03[0-9]{2}-[0-9]{7}$/;
+
+            // id of the span where error will be shown
+            var errorSpan = "";
+
+            try {
+                if (fullName == "") {
+                    errorSpan = "nameError";
+                    throw "Please enter your full name.";
+                }
+
+                if (!idPattern.test(studentId)) {
+                    errorSpan = "idError";
+                    throw "Enter 2 capital letters and 9 digits.";
+                }
+
+                if (!mobilePattern.test(mobile)) {
+                    errorSpan = "mobileError";
+                    throw "Use format 03XX-XXXXXXX.";
+                }
+
+                if (email.indexOf("@") == -1 || email.indexOf(".") == -1) {
+                    errorSpan = "emailError";
+                    throw "Email must contain @ and a dot.";
+                }
+
+                document.getElementById("success").innerHTML = "Thank you " + fullName + ", your order has been placed.";
+            }
+            catch (error) {
+                document.getElementById(errorSpan).innerHTML = error;
+            }
+
+            // stop the page from reloading
+            return false;
+        }
+    </script>
+
+</body>
+</html>
